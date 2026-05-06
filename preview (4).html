@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<title>系統櫃施工每日回報單</title>
+
+<style>
+body{
+    font-family: Arial;
+    background:#f5f5f5;
+    padding:20px;
+}
+.container{
+    max-width:1000px;
+    margin:auto;
+    background:#fff;
+    padding:20px;
+    border-radius:10px;
+}
+h2{text-align:center;}
+
+.info{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:10px;
+    margin-bottom:20px;
+}
+.info input{
+    padding:8px;
+}
+
+/* 交錯底色 */
+.item{
+    display:flex;
+    justify-content:space-between;
+    padding:8px 10px;
+}
+
+.item:nth-child(odd){
+    background:black;
+    color:white;
+}
+
+.item:nth-child(even){
+    background:white;
+    color:black;
+}
+
+/* 輸入框統一 */
+.item input{
+    width:80px;
+    padding:5px;
+    border-radius:5px;
+    border:1px solid #ccc;
+}
+
+button{
+    width:100%;
+    padding:12px;
+    background:black;
+    color:white;
+    margin-top:20px;
+    font-size:16px;
+}
+
+.result{
+    font-size:22px;
+    text-align:center;
+    margin-top:20px;
+}
+
+.report{
+    margin-top:20px;
+    background:#fafafa;
+    padding:15px;
+    border-radius:8px;
+    white-space:pre-line;
+    font-size:14px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+<h2>系統櫃施工每日回報單</h2>
+
+<div class="info">
+    <input id="date" type="date">
+    <input id="worker" placeholder="師傅姓名">
+    <input id="site" placeholder="案場名稱">
+    <input id="address" placeholder="案場地址">
+</div>
+
+<div id="list"></div>
+
+<button onclick="calc()">計算＋產出明細</button>
+
+<div class="result" id="result">總金額：$0</div>
+<div class="report" id="report"></div>
+
+</div>
+
+<script>
+
+const items = [
+
+["高櫃","CM(寬)",16],
+["矮櫃","CM(寬)",11],
+["吊櫃","CM(寬)",12],
+["懸吊抽屜結構","CM(寬)",12],
+["疊櫃","CM(寬)",10],
+["特殊櫃(高)","CM(寬)",32],
+["特殊櫃(矮)","CM(寬)",27],
+
+["拉推門(高)","CM(寬)",7],
+["拉推門(矮)","CM(寬)",6],
+["拉推門(低)","CM(寬)",5],
+
+["木抽屜","組",100],
+["自組抽屜","組",180],
+["BLUM抽屜","組",150],
+["鋁抽屜","組",200],
+["鋁抽屜內件","件",60],
+["側拉籃","組",270],
+
+["旋轉鏡","片",270],
+["鏡固定","片",120],
+["鎖頭","個",170],
+["隱藏層板","CM(寬)",5],
+["小五金","個",50],
+["G腿","支",100],
+["層板安裝","CM(寬)",5],
+
+["補邊封板","處",250],
+["擋板","CM(寬)",0],
+["洞洞板","式",600],
+["假門(高)","片",170],
+["假門(低)","片",120],
+["美背","才",30],
+
+["直封240","CM(寬)",7],
+["直封160","CM(寬)",5],
+["直封80","CM(寬)",5],
+["墊出240","CM(寬)",9],
+["墊出160","CM(寬)",7],
+["墊出80","CM(寬)",7],
+
+["畫框","CM(周長)",3],
+
+["櫃體修改","櫃",500],
+["活格修改","片",100],
+["改門抽","片",150],
+["貼皮封邊","CM(長)",3],
+
+["油煙機","台",300],
+["洗碗機","台",800],
+["水龍頭","支",300],
+["檯面","CM(長)",3],
+
+["拉線(含面板)","處",350],
+["拉線(不含面板)","處",250],
+["LED燈條","組",500],
+["燈具","組",270],
+["出線孔","處",70],
+["開孔","處",350],
+["電箱移動","組",350],
+["三角凡爾","組",300],
+["藏線","處",270],
+
+["垃圾清運","包",500],
+["螺絲","式",650],
+["矽利康","支",125],
+["補工","工",3500],
+["車資","車",1500],
+
+["細粒康","CM",1]
+
+];
+
+const list = document.getElementById("list");
+
+items.forEach((item,i)=>{
+    let div = document.createElement("div");
+    div.className = "item";
+    div.innerHTML = `
+        <span>${i+1}. ${item[0]}（${item[1]}） - $${item[2]}</span>
+        <input type="number" id="i${i}">
+    `;
+    list.appendChild(div);
+});
+
+function calc(){
+
+let total = 0;
+let detail = "";
+
+items.forEach((item,i)=>{
+    let qty = document.getElementById("i"+i).value;
+
+    if(qty && qty > 0){
+        let subtotal = qty * item[2];
+        total += subtotal;
+
+        detail += `${i+1}. ${item[0]}（${item[1]}） x ${qty} = $${subtotal}\n`;
+    }
+});
+
+document.getElementById("result").innerHTML = "總金額：$" + total;
+
+let reportText = `
+📅 日期：${date.value || "-"}
+👷 師傅：${worker.value || "-"}
+🏠 案場：${site.value || "-"}
+📍 地址：${address.value || "-"}
+
+────────────
+📋 施工明細：
+${detail || "無填寫"}
+
+────────────
+💰 總金額：$${total}
+`;
+
+document.getElementById("report").innerText = reportText;
+
+}
+
+</script>
+
+</body>
+</html>
